@@ -92,6 +92,8 @@ pub struct StillModulationFrame {
 pub struct StillEngine {
     renderer: Renderer,
     scene: Option<Box<dyn Scene>>,
+    selected: &'static still_core::SceneDescriptor,
+    seed: u64,
     clock: FrameClock,
     parameters: SceneParameters,
     input_mailbox: InputMailbox,
@@ -143,6 +145,8 @@ impl StillEngine {
         Ok(Self {
             renderer: Renderer::new().map_err(|e| e.to_string())?,
             scene: None,
+            selected: &FROST_DESCRIPTOR,
+            seed: still_scenes::FROST_SEED,
             clock: FrameClock::default(),
             parameters: SceneParameters::defaults(&FROST_DESCRIPTOR),
             input_mailbox: InputMailbox::default(),
@@ -191,15 +195,42 @@ impl StillEngine {
     }
 
     fn export_parameters(&self) -> Result<Vec<u8>, serde_json::Error> {
-        serde_json::to_vec(&self.parameters.to_persisted(&FROST_DESCRIPTOR))
+        serde_json::to_vec(&self.parameters.to_persisted(self.selected))
     }
 
-    fn select_scene(&self, stable_id: &str) -> StillResult {
-        if stable_id == FROST_DESCRIPTOR.stable_id {
-            StillResult::Ok
-        } else {
-            StillResult::NotFound
+    fn select_scene(&mut self, stable_id: &str) -> StillResult {
+        let Some(next) = still_scenes::descriptor(stable_id) else {
+            return StillResult::NotFound;
+        };
+        if next.stable_id == self.selected.stable_id {
+            return StillResult::Ok;
         }
+        let (seed, parameters) = if next.stable_id == still_scenes::LIQUID_DESCRIPTOR.stable_id {
+            still_scenes::liquid_defaults()
+        } else {
+            (still_scenes::FROST_SEED, SceneParameters::defaults(next))
+        };
+        self.renderer.release_compositor_source();
+        self.scene = None;
+        self.selected = next;
+        self.parameters = parameters;
+        self.seed = seed;
+        self.last_presented_modulation = None;
+        self.last_present_timestamp = None;
+        self.clock.reset();
+        self.metrics = Metrics::default();
+        StillResult::Ok
+    }
+
+    // Only the serial render queue prepares pipelines. AppKit attaches the surface.
+    fn ensure_scene(&mut self) -> Result<(), String> {
+        if self.scene.is_none() {
+            let mut scene =
+                self.build_scene(self.selected.stable_id, self.quality.resolved(), self.seed)?;
+            scene.set_parameters(self.parameters.clone());
+            self.scene = Some(scene);
+        }
+        Ok(())
     }
 }
 
@@ -354,20 +385,6 @@ pub unsafe extern "C" fn still_engine_surface_attach(
         if let Err(err) = unsafe { e.renderer.attach(ns_view, width, height) } {
             return e.fail(StillResult::Renderer, err);
         }
-        let mut scene = match e.build_scene(
-            FROST_DESCRIPTOR.stable_id,
-            e.quality.resolved(),
-            still_scenes::FROST_SEED,
-        ) {
-            Ok(scene) => scene,
-            Err(error) => {
-                e.scene = None;
-                e.renderer.detach();
-                return e.fail(StillResult::Renderer, error);
-            }
-        };
-        scene.set_parameters(e.parameters.clone());
-        e.scene = Some(scene);
         e.clock.reset();
 
         StillResult::Ok
@@ -377,7 +394,11 @@ pub unsafe extern "C" fn still_engine_surface_attach(
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn still_engine_surface_detach(engine: *mut StillEngine) -> StillResult {
     with_engine(engine, |e| {
-        e.scene = None;
+        if let Some(scene) = &mut e.scene {
+            scene.release_gpu();
+        }
+        e.set_modulation(None);
+        e.last_presented_modulation = None;
         e.renderer.detach();
         e.clock.reset();
 
@@ -454,6 +475,9 @@ fn frame_tick(engine: *mut StillEngine, timestamp_seconds: f64, animated: bool) 
         }
         if e.suspended || !e.renderer.is_renderable() {
             return StillResult::Ok;
+        }
+        if let Err(message) = e.ensure_scene() {
+            return e.fail(StillResult::Renderer, message);
         }
         let mut plan = e.clock.advance(timestamp_seconds);
         plan.animated = animated;
@@ -562,7 +586,7 @@ pub unsafe extern "C" fn still_engine_parameter_set(
         let Some(stable_id) = read_string(stable_id) else {
             return StillResult::InvalidArgument;
         };
-        let Some(value) = e.parameters.set(&FROST_DESCRIPTOR, stable_id, value) else {
+        let Some(value) = e.parameters.set(e.selected, stable_id, value) else {
             return StillResult::InvalidArgument;
         };
         if let Some(scene) = &mut e.scene {
@@ -585,7 +609,7 @@ pub unsafe extern "C" fn still_engine_parameter_get(
         let Some(stable_id) = read_string(stable_id) else {
             return StillResult::InvalidArgument;
         };
-        let Some(value) = e.parameters.get(&FROST_DESCRIPTOR, stable_id) else {
+        let Some(value) = e.parameters.get(e.selected, stable_id) else {
             return StillResult::InvalidArgument;
         };
         unsafe {
@@ -628,7 +652,7 @@ pub unsafe extern "C" fn still_engine_scene_catalog_export(
             })
             .collect::<Vec<_>>();
         let catalog = serde_json::json!({
-            "selected": FROST_DESCRIPTOR.stable_id,
+            "selected": e.selected.stable_id,
             "scenes": scenes,
         });
         match serde_json::to_vec(&catalog) {
@@ -695,8 +719,8 @@ pub unsafe extern "C" fn still_engine_metrics_export(
     out_length: *mut usize,
 ) -> StillResult {
     with_engine(engine, |e| {
-        let mut metrics = e.metrics.export();
-        metrics["active_scene"] = FROST_DESCRIPTOR.stable_id.into();
+        let mut metrics = e.metrics.export(e.selected.stable_id);
+        metrics["active_scene"] = e.selected.stable_id.into();
         metrics["quality_mode"] = (e.quality.selected() as u32).into();
         metrics["quality_tier"] = (e.quality.resolved() as u32).into();
         metrics["viewport_pixels"] = serde_json::json!(e.renderer.size());
@@ -859,7 +883,7 @@ mod tests {
                 .filter(|s| s.supports_modulation)
                 .map(|s| s.stable_id)
                 .collect::<Vec<_>>(),
-            vec!["frost"]
+            vec!["frost", "liquid"]
         );
     }
 
@@ -928,6 +952,37 @@ mod tests {
             );
             assert_eq!(value, 0.43);
         }
+    }
+
+    #[test]
+    fn liquid_selection_is_lazy_and_keeps_parameters_on_invalid_or_repeated_selection() {
+        let Ok(mut engine) = StillEngine::create(Quality::Balanced) else {
+            return;
+        };
+        assert_eq!(engine.select_scene("liquid"), StillResult::Ok);
+        assert!(engine.scene.is_none());
+        unsafe {
+            assert_eq!(
+                still_engine_parameter_set(&mut engine, c"liquid.drops".as_ptr(), 5.0),
+                StillResult::Ok
+            );
+        }
+        let saved = engine.export_parameters().unwrap();
+        assert_eq!(engine.select_scene("missing"), StillResult::NotFound);
+        assert_eq!(engine.select_scene("liquid"), StillResult::Ok);
+        assert_eq!(engine.export_parameters().unwrap(), saved);
+        engine.ensure_scene().unwrap();
+        assert_eq!(
+            engine.scene.as_ref().unwrap().descriptor().stable_id,
+            "liquid"
+        );
+        assert_eq!(engine.select_scene("frost"), StillResult::Ok);
+        assert!(
+            engine
+                .parameters
+                .get(engine.selected, "liquid.drops")
+                .is_none()
+        );
     }
 
     #[test]

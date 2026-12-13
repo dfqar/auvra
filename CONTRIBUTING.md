@@ -4,7 +4,7 @@ Build the app on Apple Silicon using the instructions in the [README](README.md)
 
 ## Where changes belong
 
-SwiftUI and AppKit own windows, system media controls and Keychain. Views work through the shared player store. Rust owns playback, the queue, persistence and provider workers. The audio callback copies into preallocated buffers. Decoding, FFT and filesystem or network access belong on workers. The Frost renderer accepts colours and motion controls. [Architecture](docs/architecture.md) · [Frost provenance](docs/still-import.md)
+SwiftUI and AppKit own windows, system media controls and Keychain. Views work through the shared player store. Rust owns playback, the queue, persistence and provider workers. The audio callback copies into preallocated buffers. Decoding, FFT and filesystem or network access belong on workers. The renderer accepts colours and motion controls. [Architecture](docs/architecture.md) · [Renderer provenance](docs/still-import.md)
 
 ## Before a pull request
 

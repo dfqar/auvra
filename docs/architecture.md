@@ -10,7 +10,7 @@ The main window, Now Playing and mini player share a single Swift `PlayerStore`.
 | [Library](../crates/player-library) and [session](../crates/player-session) | Scan folders selected by the user, index metadata and artwork, persist queues and settings in SQLite. Session IO runs on a separate worker. |
 | [Spotify provider](../crates/provider-spotify) and [host helper](../platforms/macos/Helpers) | Handle Web API requests, catalogue and Connect control. Supervise an independently installed Soloist for playback on this Mac. |
 | [Lyrics parser](../crates/player-lyrics) | Normalize timed words, lines and plain text into a single document for lyric display and translation. Network source selection stays in the host. |
-| [Visual controls](../crates/player-visuals) and [native Frost host](../platforms/macos/Auvra/Still) | Turn accepted features into smoothed controls. Supply the ambient palette and manage Metal surface visibility and lifetime. |
+| [Visual controls](../crates/player-visuals) and [native renderer host](../platforms/macos/Auvra/Still) | Turn accepted features into smoothed controls. Supply the ambient palette and manage Metal surface visibility and lifetime. |
 
 ## Audio and ownership
 
@@ -22,7 +22,7 @@ The system media session belongs to the Swift host. It may claim an active local
 
 ## Rendering
 
-Now Playing, the compact bar and the artist banner share the Frost implementation. Swift submits artwork colours before the first drawable frame. The renderer blends palette changes and accepts short-lived modulation independently from manual scene parameters. Hidden windows suspend continuous rendering. Surface generations keep old callbacks from drawing into a replacement window. [Frost credits and included files](still-import.md)
+Now Playing and the compact player bar use separate Liquid Glass surfaces. The bar uses wider lights and larger drops to fill its short frame. Artist banners use Frost. The main window routes modulation to the two player surfaces only while visible, active and animated. Swift submits artwork colours before the first drawable frame. The renderer blends palette changes and accepts short-lived modulation independently from manual scene parameters. Hidden windows suspend continuous rendering. Surface generations keep old callbacks from drawing into a replacement window. [Renderer credits and included files](still-import.md)
 
 ## ABI and lifetime
 

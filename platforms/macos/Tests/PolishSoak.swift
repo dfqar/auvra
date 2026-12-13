@@ -117,7 +117,7 @@ private final class PolishSoakChecks: NSObject, NSApplicationDelegate {
         try await wait("native Present", seconds: 120) { frames(engine) > 3 }
         // Warm every scene before measuring steady memory and latency.
         for scene in still.scenes { let before = frames(engine); still.select(scene.id); try await wait("warm \(scene.id)") { frames(engine) > before + 5 } }
-        still.select("frost")
+        still.select("liquid")
         try await wait("storage") { player.snapshot?.session.ready == true && player.snapshot?.sound?.ready == true }
         player.setVolume(0.25); player.send(.setRepeat(.one)); player.openFile(fixture)
         try await wait("real audio") { player.audioAnalysis != nil && player.snapshot?.outputStatistics != nil }

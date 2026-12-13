@@ -54,7 +54,7 @@ struct WindowGlass: DynamicProperty {
     @ViewBuilder func playerSurface<S: Shape, Content: View>(_ shape: S, enabled: Bool, content: Content) -> some View {
         if #available(macOS 26, *), isEnabled {
             content.background {
-                // Soften native regular glass while keeping Frost visible beneath it.
+                // Soften native regular glass while keeping the background visible beneath it.
                 Color.clear
                     .glassEffect(enabled ? .regular : .identity, in: shape)
                     .opacity(0.84)

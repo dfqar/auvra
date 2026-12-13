@@ -132,7 +132,7 @@ private final class StillHostChecks: NSObject, NSApplicationDelegate {
         let expected = [Int((view.bounds.width * window.backingScaleFactor).rounded()), Int((view.bounds.height * window.backingScaleFactor).rounded())]
         try check(metrics(engine)["viewport_pixels"] as? [Int] == expected, "Retina viewport does not match points × backing scale")
         let catalog = engine.sceneCatalog().scenes.map(\.id).sorted()
-        try check(catalog == ["frost"], "Auvra must expose exactly its Frost scene")
+        try check(catalog == ["frost", "liquid"], "Auvra must expose Frost and Liquid Glass")
         for scene in catalog {
             NSApp.activate(); window.makeKeyAndOrderFront(nil)
             let before = sceneFrames(engine, scene)

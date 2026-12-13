@@ -7,7 +7,7 @@ This source edition of Auvra is for building on an Apple Silicon Mac. Contributo
 | Material | Terms and origin |
 | --- | --- |
 | Original player code, documentation and the Now Playing screenshots | Auvra's MIT notice. The local demo uses original artwork and lyric text. Third-party artwork shown in the search and artist screenshots is excluded from this grant. |
-| The engine code used to render Frost | Imported from Still 2.2.0 under its own MIT notice. Changes and boundaries are documented. [Import notes](still-import.md) · [Still notice](../LICENSES/Still-MIT.txt) |
+| The engine code used to render Liquid Glass and Frost | Imported from Still 2.2.0 under its own MIT notice. Changes and boundaries are documented. [Import notes](still-import.md) · [Still notice](../LICENSES/Still-MIT.txt) |
 | Rust dependencies | Each dependency retains its own license. The archive builder reads the locked graph, verifies notices and bundles corresponding Symphonia sources for MPL-covered crates. [Packaging details](../LICENSES/README.md) |
 | Optional offline translation models and runtime | The repository contains a pinned manifest, notices and an opt-in pack builder. Model assets are downloaded separately. [Model sources and terms](../LICENSES/offline-lyrics/README.md) |
 | Spotify Soloist | Each listener obtains the signed runtime and their own key from Spotify. Spotify prohibits redistributing the runtime. [Access and distribution](https://developer.spotify.com/documentation/soloist#access-and-distribution) |

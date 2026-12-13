@@ -61,46 +61,51 @@ struct PlayerBar: View {
     @Environment(\.locale) private var locale
     private var glass = WindowGlass()
 
+    private var activeBackdrop: StillStore? {
+        !immersive && player.displayedTrack != nil ? barLighting : nil
+    }
+
     var body: some View {
-        let content = VStack(spacing: 10) {
+        VStack(spacing: 0) {
             status
-            HStack(spacing: immersive ? 22 : 10) {
-                trackIdentity(player.displayedTrack)
-                transport
-                utilities
-            }
+            controls
+        }
+    }
+
+    private var controls: some View {
+        HStack(spacing: immersive ? 22 : 10) {
+            trackIdentity(player.displayedTrack)
+            transport
+            utilities
         }
         .padding(.horizontal, immersive ? 28 : 24)
         .padding(.vertical, immersive ? 26 : 14)
-        return glass.playerSurface(Rectangle(), enabled: !immersive, content: content)
-        .background { compactBackdrop }
-        .environment(\.colorScheme, immersive && glass.isEnabled ? .dark : colorScheme)
+        // Contrast belongs to the controls. Keep the Metal canvas unobstructed.
+        .shadow(color: activeBackdrop == nil ? .clear : .black.opacity(0.65), radius: 2, y: 1)
+        .environment(\.colorScheme, activeBackdrop != nil || (immersive && glass.isEnabled) ? .dark : colorScheme)
+        .background {
+            if let activeBackdrop {
+                StillView(still: activeBackdrop, compact: true, allowsNeutralPalette: true)
+                    .clipped()
+                    .allowsHitTesting(false).accessibilityHidden(true)
+                    .transition(.identity)
+            } else if !immersive {
+                glass.playerSurface(Rectangle(), enabled: true, content: Color.clear)
+                    .background { if !glass.isEnabled { AuvraColors.playerBar } }
+                    .transition(.identity)
+                    .transaction { $0.animation = nil }
+            }
+        }
         .overlay(alignment: .top) {
-            Rectangle().fill(AuvraColors.separator).frame(height: 1)
-                .opacity(!immersive && !glass.isEnabled ? 1 : 0).allowsHitTesting(false).accessibilityHidden(true)
+            if !immersive && activeBackdrop == nil && !glass.isEnabled {
+                Rectangle().fill(AuvraColors.separator).frame(height: 1)
+                    .transition(.identity).transaction { $0.animation = nil }
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
         }
         .animation(AppMotion.cover(reduceMotion), value: immersive)
         .animation(AppMotion.listening(reduceMotion), value: player.lyrics.isVisible)
         .animation(AppMotion.feedback(reduceMotion), value: player.lyrics.canTranslate)
-    }
-
-    private var compactBackdrop: some View {
-        ZStack {
-            if !glass.isEnabled { AuvraColors.playerBar }
-            if !immersive, let barLighting {
-                StillView(still: barLighting, compact: true)
-                    .opacity(barLighting.hasPalette ? compactLightingOpacity : 0)
-                    .animation(AppMotion.listening(reduceMotion), value: barLighting.hasPalette)
-            }
-        }
-        .opacity(immersive ? 0 : 1)
-        .transition(.opacity)
-        .allowsHitTesting(false).accessibilityHidden(true)
-    }
-
-    private var compactLightingOpacity: Double {
-        if glass.isEnabled { return colorScheme == .light ? 0.20 : 0.32 }
-        return colorScheme == .light ? 0.34 : 0.72
     }
 
     private func trackIdentity(_ item: MediaItem?) -> some View {

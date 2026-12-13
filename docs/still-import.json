@@ -27,11 +27,25 @@
     "macOS/EngineController.swift": "60907985aa33e032ff90233840d5e257237bc000f5e382bd2b9196560875e62c",
     "macOS/MetalHostView.swift": "c117f64abf12d5d9644ba8e3a03c68f2df301cd262a2f625e1de2ad884b9f582",
     "include/still.h": "0144bd496582a5cf35b7d5de3db2400b02225ffa1defce1a6e8a4f19d50d4019",
-    "LICENSE": "aa9b1b65124b3ce87fabf96bf8ffbb73d723753490fd693aff4c7023a0e4d63a"
+    "LICENSE": "aa9b1b65124b3ce87fabf96bf8ffbb73d723753490fd693aff4c7023a0e4d63a",
+    "crates/still-scenes/src/seed.rs": "b196daad94adb6014bd005dc931f0a5596e572967334023f7f66c00d9658f08c"
   },
   "path_in_auvra": {
     "macOS/EngineController.swift": "platforms/macos/Auvra/Still/EngineController.swift",
     "macOS/MetalHostView.swift": "platforms/macos/Auvra/Still/MetalHostView.swift",
     "LICENSE": "LICENSES/Still-MIT.txt"
+  },
+  "liquid_import": {
+    "import_date": "2026-12-12",
+    "source": "Still working tree including uncommitted Liquid Glass sources",
+    "files_sha256": {
+      "LICENSE": "cd752d3e62bb2eba8146266a0293fd9f5909a0f34d0828b7c195f3d3613fe946",
+      "crates/still-core/src/clock.rs": "49c5c8d0ded0c8e841cc19a3a9766776262b11450181fd7ce7b1c2eeff1b2bc6",
+      "crates/still-scenes/src/lib.rs": "7bda865d0e7987ba237ca9ce8aab8ab6aec8f5e586594847de00460fa928994e",
+      "crates/still-scenes/src/liquid.rs": "91966d55f5bef96618b8d379408f07520aa1d397c52e8559f56880fb0735cfbe",
+      "crates/still-scenes/src/liquid.wgsl": "27e47811db0c2d2dd4f4a4a219d209b826199ddbd0630a005ef4b605b30ea158",
+      "crates/still-scenes/src/liquid_rig.rs": "673d6068e30ae9b4b85b23d231977cd5b589a87e65a73f8916b793c94f7aecec",
+      "crates/still-scenes/src/scene.rs": "3ca26b1f129d02de97161681cb3dfa7d1720c6ed5caf3a6408329922babcd6c0"
+    }
   }
 }

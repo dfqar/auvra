@@ -111,7 +111,7 @@ actor LyricsService: LyricsProviding {
     init(directory: URL? = nil, session: URLSession? = nil, userAgent: String? = nil, enableUnison: Bool = true,
          lrcRedContact: LrcRedContact? = LrcRedContact.configured(), enableMusixmatch: Bool? = nil) {
         self.directory = directory ?? URL.applicationSupportDirectory.appendingPathComponent("Auvra/Lyrics", isDirectory: true)
-        let appAgent = userAgent ?? "Auvra/0.1.0 (macOS; app.auvra.player)"
+        let appAgent = userAgent ?? "Auvra/1.0.0 (macOS; app.auvra.player)"
         let transport: URLSession
         if let session { transport = session }
         else {

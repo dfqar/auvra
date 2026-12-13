@@ -1,6 +1,7 @@
 <h1 align="center">Auvra</h1>
 <p align="center">A native Mac player for Spotify and your local music.</p>
 <p align="center">
+  <a href="https://github.com/dfqar/auvra/releases/tag/v1.0.0">1.0 release</a> ·
   <a href="#build-on-mac">Build on Mac</a> ·
   <a href="#spotify">Spotify setup</a> ·
   <a href="#shortcuts">Shortcuts</a> ·
@@ -9,9 +10,7 @@
 
 [![Auvra highlighting individual words in First Light beside the Quiet Hours artwork on a teal glass background](docs/images/lyrics.jpg)](docs/images/lyrics.jpg)
 
-*The screenshots preview the Liquid Glass background in the development build. This source edition uses Frost.*
-
-Click the cover to open **Now Playing**. The artwork sets the colors. Light moves with the music, and lyrics light up word by word when the recording has word timings. Click a timed line to jump back to a verse.
+Click the cover to open **Now Playing**. The colors of the cover flow through five glass droplets. Six moving lights respond to the music, and lyrics light up word by word when the recording has word timings. Click a timed line to jump back to a verse.
 
 ## Find a record
 
@@ -71,7 +70,7 @@ The optional audio-reactive lighting and experimental spatial stereo for Spotify
 
 ## Development
 
-SwiftUI and AppKit own the windows and system media controls. Rust handles playback, library indexing and queue state. The Frost renderer uses wgpu and Metal to light Now Playing with colors from the cover.
+SwiftUI and AppKit own the windows and system media controls. Rust handles playback, library indexing and queue state. Two scenes use wgpu and Metal. Liquid Glass lights Now Playing and the compact player bar. Frost colors artist banners from each portrait. Native glass controls require macOS 26 or later.
 
 ```sh
 scripts/cargo.sh xtask check-rust

@@ -61,7 +61,7 @@ struct AuvraApp: App {
     @State private var player = PlayerStore(loadSpotify: true)
     @State private var navigation = AppNavigation()
     @State private var still = StillStore()
-    @State private var barLighting = StillStore(compact: true)
+    @State private var barLighting = StillStore(surface: .playerBar)
     @State private var windows = MacWindowService()
     @State private var menuPresentation = AuvraMenuPresentation()
     @State private var systemMedia: MediaPlayerSystemSession?
@@ -73,13 +73,9 @@ struct AuvraApp: App {
                     appDelegate.player = player; appDelegate.windows = windows; appDelegate.still = still
                     appDelegate.barLighting = barLighting
                     menuPresentation.connect(player: player, navigation: navigation, windows: windows)
-                    player.attachArtworkPalette { [weak still, weak barLighting] value in
+                    player.attachArtworkPalette { [weak still = still, weak barLighting = barLighting] value in
                         still?.setPalette(value?.colors)
                         barLighting?.setPalette(value?.colors)
-                    }
-                    player.attachVisualModulation { [weak still] value in
-                        still?.setModulation(value.map { StillModulationInput(timeSeconds: $0.controls.timeSeconds,
-                            motion: $0.controls.motion, turbulence: $0.controls.turbulence, light: $0.controls.light) })
                     }
                     player.spotifyVisibility(NSApp.isActive)
                     if systemMedia == nil {

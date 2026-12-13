@@ -129,7 +129,6 @@ impl Renderer {
             alpha_mode,
             view_formats: vec![],
         });
-        self.compositor = Some(Compositor::new(&self.device, format));
         self.resize(width, height);
         Ok(format)
     }
@@ -216,7 +215,10 @@ impl Renderer {
         key: u64,
         view: &wgpu::TextureView,
     ) -> Result<(), RendererError> {
-        let compositor = self.compositor.as_mut().ok_or(RendererError::Detached)?;
+        let format = self.config.as_ref().ok_or(RendererError::Detached)?.format;
+        let compositor = self
+            .compositor
+            .get_or_insert_with(|| Compositor::new(&self.device, format));
         compositor.prepare_source(&self.device, key, view);
         Ok(())
     }

@@ -1,6 +1,6 @@
 # Swift and Rust interface
 
-The macOS host and the two Rust libraries are built together. The player and the Frost renderer each have their own C header and ABI version. Check each version before creating its handle. Host calls for a given handle have one serial owner. [Player header](../include/player.h) · [Renderer header](../include/still.h)
+The macOS host and the two Rust libraries are built together. The player and the visual renderer each have their own C header and ABI version. Check each version before creating its handle. Host calls for a given handle have one serial owner. [Player header](../include/player.h) · [Renderer header](../include/still.h)
 
 ## Player commands and events
 

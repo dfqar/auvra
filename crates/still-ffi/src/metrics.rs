@@ -79,9 +79,9 @@ impl Metrics {
         self.frames.record(cpu, display);
     }
 
-    pub fn export(&self) -> serde_json::Value {
+    pub fn export(&self, scene: &str) -> serde_json::Value {
         let mut result = self.frames.export();
-        result["scenes"] = serde_json::json!({ "frost": result.clone() });
+        result["scenes"] = serde_json::json!({ (scene): result.clone() });
         result["metric_schema_version"] = 2.into();
         result["transition_frames"] = 0.into();
         result
@@ -111,7 +111,7 @@ mod tests {
     fn scene_metrics_report_frost_without_duplicating_frame_storage() {
         let mut m = Metrics::default();
         m.record(0.002, 1.0 / 60.0);
-        let json = m.export();
+        let json = m.export("frost");
         assert_eq!(json["presented_frames"], 1);
         assert_eq!(json["scenes"]["frost"]["presented_frames"], 1);
         assert_eq!(json["transition_frames"], 0);

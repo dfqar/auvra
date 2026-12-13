@@ -8,11 +8,18 @@ struct RootView: View {
     var barLighting: StillStore? = nil
     @Environment(\.openWindow) private var openWindow
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @AppStorage("AuvraAnimateSpaces") private var animateSpaces = true
     @State private var sidebarVisibility: NavigationSplitViewVisibility = .all
     @State private var playerBarHeight: CGFloat = 0
     private var glass = WindowGlass()
     private var pageKey: String { navigation.page.rawValue + ":" + (navigation.selectedCollection?.uri ?? "") }
     private var scrollsBehindBar: Bool { glass.isEnabled && player.errorMessage == nil }
+
+    private var showsMusicLighting: Bool {
+        windows.mainVisible && scenePhase == .active && animateSpaces && !reduceMotion
+            && (barLighting != nil || navigation.page == .nowPlaying)
+    }
 
     var body: some View {
         let immersive = navigation.page == .nowPlaying
@@ -53,11 +60,27 @@ struct RootView: View {
             }
         }
         .background(MainWindowReader(found: windows.registerMain))
+        .onChange(of: immersive) { _, listening in
+            if !listening { player.lyrics.setVisible(false) }
+        }
+        .onChange(of: showsMusicLighting, initial: true) { _, visible in player.setAnalysisVisible(visible) }
+        .onDisappear {
+            player.setAnalysisVisible(false)
+            if immersive { player.lyrics.setVisible(false) }
+        }
         .onChange(of: player.spotifyEditPending) { old, pending in
             if old && !pending, player.spotifyEditIssue == nil, let update = player.spotifyCreatedPlaylist { navigation.refreshCollection(update) }
         }
-        .onAppear { windows.connect(player: player, navigation: navigation, openMain: { openWindow(id: "main") }) }
-        .toolbarBackground(.hidden, for: .windowToolbar)
+        .onAppear {
+            windows.connect(player: player, navigation: navigation, openMain: { openWindow(id: "main") })
+            player.attachVisualModulation { [weak still = still, weak barLighting = barLighting] value in
+                let input = value.map { StillModulationInput(timeSeconds: $0.controls.timeSeconds,
+                    motion: $0.controls.motion, turbulence: $0.controls.turbulence, light: $0.controls.light) }
+                still?.setModulation(input)
+                barLighting?.setModulation(input)
+            }
+        }
+        .toolbarBackground(windows.mainFullScreen ? .visible : .hidden, for: .windowToolbar)
         .auvraAppearance()
     }
 

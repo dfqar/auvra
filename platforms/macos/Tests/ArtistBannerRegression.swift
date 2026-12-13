@@ -35,6 +35,7 @@ enum ArtistBannerRegression {
         let blue = ArtworkPalette(colors: [[0.10, 0.37, 0.81], [0.12, 0.65, 0.73], [0.07, 0.16, 0.34]])
         let requests = PaletteRequests()
         let model = ArtistBannerLighting(loader: { await requests.load($0) })
+        try check(model.still.selected == "frost", "Artist banners keep the Frost renderer")
         try check(model.still.engine == nil && !model.still.isPreparing,
                   "Artist banner starts without preparing a graphics device")
         try check(!model.still.hasPalette && model.still.displayPalette.allSatisfy { $0[0] == $0[1] && $0[1] == $0[2] },

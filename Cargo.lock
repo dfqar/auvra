@@ -106,7 +106,7 @@ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
 name = "audio-analysis"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "player-domain",
  "rustfft",
@@ -114,7 +114,7 @@ dependencies = [
 
 [[package]]
 name = "audio-engine"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "audio-analysis",
  "block2",
@@ -1619,7 +1619,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "player-core"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "player-domain",
  "player-queue",
@@ -1633,7 +1633,7 @@ dependencies = [
 
 [[package]]
 name = "player-domain"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "thiserror 1.0.69",
@@ -1641,7 +1641,7 @@ dependencies = [
 
 [[package]]
 name = "player-ffi"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "audio-engine",
  "player-core",
@@ -1657,7 +1657,7 @@ dependencies = [
 
 [[package]]
 name = "player-library"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "audio-engine",
  "blake3",
@@ -1669,7 +1669,7 @@ dependencies = [
 
 [[package]]
 name = "player-lyrics"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "roxmltree",
  "serde",
@@ -1679,7 +1679,7 @@ dependencies = [
 
 [[package]]
 name = "player-queue"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "player-domain",
  "serde",
@@ -1687,7 +1687,7 @@ dependencies = [
 
 [[package]]
 name = "player-session"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "player-domain",
  "player-queue",
@@ -1698,7 +1698,7 @@ dependencies = [
 
 [[package]]
 name = "player-visuals"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "player-domain",
  "serde",
@@ -1760,7 +1760,7 @@ checksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
 
 [[package]]
 name = "provider-local"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "audio-engine",
  "blake3",
@@ -1770,14 +1770,14 @@ dependencies = [
 
 [[package]]
 name = "provider-mock"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "player-domain",
 ]
 
 [[package]]
 name = "provider-spotify"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "player-domain",
  "reqwest",
@@ -3373,7 +3373,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "cbindgen",
  "tempfile",

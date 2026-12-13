@@ -174,7 +174,7 @@ struct PrivacyView: View {
                 }
             }
             Section("Music-responsive light") {
-                paragraph("Frost analyses local audio or Auvra’s own playback output on this Mac. It does not use the microphone or other apps’ audio, and does not save audio recordings. You can turn it off in General.")
+                paragraph("Music lighting analyses local audio or Auvra’s own playback output on this Mac. It does not use the microphone or other apps’ audio, and does not save audio recordings. You can turn it off in General.")
             }
             Section("Disconnecting") {
                 paragraph("Disconnect in Account removes the saved login, playback key and engine session when it succeeds. Your Spotify library, local music files, local library data, favorites and imported lyrics remain.")

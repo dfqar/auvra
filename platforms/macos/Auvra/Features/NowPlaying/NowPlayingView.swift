@@ -53,10 +53,15 @@ struct NowPlayingView: View {
                 .animation(AppMotion.listening(reduceMotion), value: player.lyrics.isVisible)
                 .animation(AppMotion.feedback(reduceMotion), value: player.lyrics.canTranslate)
         }
-        .onAppear { player.setAnalysisVisible(!reduceMotion && animateSpaces) }
-        .onChange(of: reduceMotion) { _, reduced in player.setAnalysisVisible(!reduced && animateSpaces) }
-        .onChange(of: animateSpaces) { _, animated in player.setAnalysisVisible(animated && !reduceMotion) }
-        .onDisappear { player.setAnalysisVisible(false); player.lyrics.setVisible(false) }
+        .onChange(of: animateSpaces && !reduceMotion, initial: true) { _, animated in
+            if !sharesPlayerChrome { player.setAnalysisVisible(animated) }
+        }
+        .onDisappear {
+            if !sharesPlayerChrome {
+                player.setAnalysisVisible(false)
+                player.lyrics.setVisible(false)
+            }
+        }
         .onExitCommand { navigation?.leaveNowPlaying() }
     }
     private func artwork(size: CGFloat, placement: PlayerCoverPlacement) -> some View {

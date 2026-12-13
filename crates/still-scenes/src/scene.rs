@@ -1,9 +1,12 @@
-use still_core::{FramePlan, PointerInput, Quality, SceneDescriptor, SceneParameters};
+use still_core::{
+    AmbientSmoothing, FramePlan, PointerInput, Quality, SceneDescriptor, SceneModulation,
+    SceneParameters,
+};
 use still_renderer::wgpu;
 
-use crate::{FROST_DESCRIPTOR, FrostScene};
+use crate::{FROST_DESCRIPTOR, FrostScene, LIQUID_DESCRIPTOR, liquid::LiquidScene};
 
-pub const SCENE_DESCRIPTORS: [SceneDescriptor; 1] = [FROST_DESCRIPTOR];
+pub const SCENE_DESCRIPTORS: [SceneDescriptor; 2] = [FROST_DESCRIPTOR, LIQUID_DESCRIPTOR];
 
 pub struct SceneOutput<'a> {
     pub source_key: u64,
@@ -36,7 +39,9 @@ pub trait Scene {
 }
 
 pub fn descriptor(stable_id: &str) -> Option<&'static SceneDescriptor> {
-    (stable_id == FROST_DESCRIPTOR.stable_id).then_some(&FROST_DESCRIPTOR)
+    SCENE_DESCRIPTORS
+        .iter()
+        .find(|scene| scene.stable_id == stable_id)
 }
 
 pub fn create_scene(
@@ -46,8 +51,29 @@ pub fn create_scene(
     quality: Quality,
     seed: u64,
 ) -> Option<Box<dyn Scene>> {
-    descriptor(id)?;
+    if descriptor(id)?.stable_id == LIQUID_DESCRIPTOR.stable_id {
+        return Some(Box::new(LiquidScene::new(device, adapter, quality, seed)));
+    }
     Some(Box::new(FrostScene::new(device, adapter, quality, seed)))
+}
+
+pub(crate) fn presented_reaction(
+    input: Option<SceneModulation>,
+    previous: [f32; 3],
+    frame: FramePlan,
+    release_seconds: f32,
+) -> [f32; 3] {
+    if let Some(input) = input {
+        [input.motion, input.turbulence, input.light]
+    } else if frame.animated && frame.display_dt > 0.0 {
+        // Clear the input immediately, while releasing only the displayed light.
+        previous.map(|value| {
+            AmbientSmoothing::approach(value, 0.0, frame.display_dt.min(0.1), release_seconds)
+        })
+    } else {
+        // An inactive paint or the first frame after a clock reset has no tail.
+        [0.0; 3]
+    }
 }
 
 #[cfg(test)]
@@ -77,7 +103,7 @@ mod tests {
     }
 
     #[test]
-    fn frost_encodes_resizes_and_recreates_on_metal() {
+    fn both_scenes_encode_resizes_and_recreates_on_metal() {
         let renderer = match still_renderer::Renderer::new() {
             Ok(renderer) => renderer,
             Err(error) => {
@@ -109,6 +135,7 @@ mod tests {
                         &mut encoder,
                         FramePlan {
                             animated: false,
+                            intermediate: false,
                             ticks: 2,
                             fixed_dt: 1.0 / 120.0,
                             display_dt: 1.0 / 60.0,

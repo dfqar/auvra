@@ -2,6 +2,8 @@
 pub struct FramePlan {
     /// Continuous presentation may interpolate the first palette after resume.
     pub animated: bool,
+    /// This sample advances the scene before the next window presentation.
+    pub intermediate: bool,
     pub ticks: u32,
     pub fixed_dt: f32,
     pub interpolation: f32,
@@ -55,6 +57,7 @@ impl FrameClock {
         self.accumulator -= ticks as f64 * self.fixed;
         FramePlan {
             animated: false,
+            intermediate: false,
             ticks,
             fixed_dt: self.fixed as f32,
             interpolation: (self.accumulator / self.fixed) as f32,
@@ -68,7 +71,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn simulation_speed_matches_60_and_120_hz() {
+    fn simulation_speed_is_independent_of_render_rate() {
         fn ticks(hz: u32) -> u32 {
             let mut c = FrameClock::default();
             let mut total = 0;
@@ -78,8 +81,9 @@ mod tests {
             }
             total
         }
-        assert!((ticks(60) as i32 - 120).abs() <= 1);
-        assert!((ticks(120) as i32 - 120).abs() <= 1);
+        for hz in [30, 60, 120, 144, 240, 360] {
+            assert!(ticks(hz).abs_diff(120) <= 1, "{hz} Hz");
+        }
     }
 
     #[test]

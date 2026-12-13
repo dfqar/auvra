@@ -11,10 +11,14 @@ private final class MiniPlayerPanel: NSPanel {
 final class MacWindowService: NSObject, WindowService, NSWindowDelegate {
     private(set) var miniVisible = false
     private(set) var mainFullScreen = false
+    private(set) var mainVisible = false
     @ObservationIgnored private weak var player: PlayerStore?
     @ObservationIgnored private weak var navigation: AppNavigation?
     @ObservationIgnored private weak var mainWindow: NSWindow?
     @ObservationIgnored private var miniPanel: NSPanel?
+    @ObservationIgnored private weak var configuredZoomButton: NSButton?
+    @ObservationIgnored private weak var originalZoomTarget: AnyObject?
+    @ObservationIgnored private var originalZoomAction: Selector?
     @ObservationIgnored private var openMain: (() -> Void)?
     @ObservationIgnored private var keyboard: MacKeyboardShortcuts?
     @ObservationIgnored private var preferencesObserver: NSObjectProtocol?
@@ -36,11 +40,51 @@ final class MacWindowService: NSObject, WindowService, NSWindowDelegate {
         for observer in observers { NotificationCenter.default.removeObserver(observer) }; observers.removeAll()
         window.setFrameAutosaveName("AuvraMainPlayer")
         mainWindow = window; mainFullScreen = window.styleMask.contains(.fullScreen)
+        updateMainVisibility(window)
+        updateFullScreenButton()
         for name in [NSWindow.didEnterFullScreenNotification, NSWindow.didExitFullScreenNotification] {
             observers.append(NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self, weak window] _ in
-                MainActor.assumeIsolated { self?.mainFullScreen = window?.styleMask.contains(.fullScreen) == true }
+                MainActor.assumeIsolated {
+                    self?.mainFullScreen = window?.styleMask.contains(.fullScreen) == true
+                    self?.updateFullScreenButton()
+                }
             })
         }
+        for name in [NSWindow.didChangeOcclusionStateNotification, NSWindow.didMiniaturizeNotification,
+                     NSWindow.didDeminiaturizeNotification, NSWindow.willCloseNotification] {
+            observers.append(NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self, weak window] _ in
+                MainActor.assumeIsolated {
+                    guard let self, let window else { return }
+                    if name == NSWindow.willCloseNotification { self.mainVisible = false }
+                    else { self.updateMainVisibility(window) }
+                }
+            })
+        }
+    }
+    private func updateFullScreenButton() {
+        guard let window = mainWindow, let button = window.standardWindowButton(.zoomButton) else { return }
+        if mainFullScreen {
+            if configuredZoomButton !== button {
+                configuredZoomButton = button
+                originalZoomTarget = button.target
+                originalZoomAction = button.action
+            }
+            button.target = self
+            button.action = #selector(exitNativeFullScreen(_:))
+        } else if configuredZoomButton === button {
+            button.target = originalZoomTarget
+            button.action = originalZoomAction
+            configuredZoomButton = nil
+        }
+    }
+
+    @objc private func exitNativeFullScreen(_ sender: Any?) {
+        guard let window = mainWindow, window.styleMask.contains(.fullScreen) else { return }
+        window.toggleFullScreen(sender)
+    }
+
+    private func updateMainVisibility(_ window: NSWindow) {
+        mainVisible = window.isVisible && !window.isMiniaturized && window.occlusionState.contains(.visible)
     }
     private func owns(_ window: NSWindow) -> Bool { window === mainWindow || window === miniPanel }
     private func updateMiniLevel() {
@@ -98,7 +142,7 @@ final class MacWindowService: NSObject, WindowService, NSWindowDelegate {
         keyboard?.uninstall(); keyboard = nil
         if let preferencesObserver { NotificationCenter.default.removeObserver(preferencesObserver) }; preferencesObserver = nil
         for observer in observers { NotificationCenter.default.removeObserver(observer) }; observers.removeAll()
-        miniPanel?.orderOut(nil); miniPanel = nil; miniVisible = false; openMain = nil
+        miniPanel?.orderOut(nil); miniPanel = nil; miniVisible = false; mainVisible = false; openMain = nil
     }
 }
 

@@ -68,7 +68,7 @@ private final class ModulationChecks: NSObject, NSApplicationDelegate {
         still.prepare(); try await wait("GPU preparation") { still.engine != nil || still.errorMessage != nil }
         try check(still.errorMessage == nil,"GPU failure: \(still.errorMessage ?? "")")
         guard var engine=still.engine else { throw ModulationFailure(message:"No engine") }
-        try check(still.selected == "frost" && still.supportsModulation, "Frost capability missing")
+        try check(still.selected == "liquid" && still.supportsModulation, "Liquid Glass capability missing")
         let window=NSWindow(contentRect:NSRect(x:120,y:100,width:800,height:500),styleMask:[.titled,.closable,.resizable,.miniaturizable],backing:.buffered,defer:false)
         window.title="Auvra Music Still integration check";window.isReleasedWhenClosed=false;window.level = .floating
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -91,8 +91,8 @@ private final class ModulationChecks: NSObject, NSApplicationDelegate {
         }
         print("Waiting for native Metal Present (inactive profiling override)");fflush(stdout)
         try await wait("native Metal Present", attempts:12000) { frames(engine)>3 }
-        let manual=engine.exportState(); let brightness=engine.parameter("frost.brightness")
-        try check(brightness != nil, "Missing Frost brightness parameter")
+        let manual=engine.exportState(); let tempo=engine.parameter("liquid.motion")
+        try check(tempo != nil, "Missing Liquid Glass tempo parameter")
         player.setVolume(0.5); player.send(.setRepeat(.one)); player.openFile(fixture)
         try await wait("1 kHz real analysis and bus") {
             guard let f=player.audioAnalysis,let m=player.visualModulation else {return false}
@@ -107,7 +107,7 @@ private final class ModulationChecks: NSObject, NSApplicationDelegate {
         player.seek(seconds:8.3)
         try await wait("bass new epoch") { player.audioAnalysis?.generation != firstEpoch && abs((player.audioAnalysis?.features.spectralCentroidHz ?? 0)-120)<10 && (player.visualModulation?.controls.motion ?? 0)>0.2 }
         try await wait("bass native motion") { number(presented(engine),"motion")>firstMotion+0.15 && number(presented(engine),"time_seconds")>8.3 }
-        record("bass changes Frost motion",player,engine)
+        record("bass changes Liquid Glass motion",player,engine)
         player.seek(seconds:4.4)
         try await wait("silence release") { (player.audioAnalysis?.features.rms ?? 1)<0.00001 && number(presented(engine),"motion")>=0 && number(presented(engine),"motion")<0.005 && number(presented(engine),"light")<0.005 }
         record("silence releases measured modulation",player,engine)
@@ -126,7 +126,7 @@ private final class ModulationChecks: NSObject, NSApplicationDelegate {
         try check(lightMax-lightMin>0.08 && transientMax>0.2,"Real pulse onsets did not modulate light")
         record("real bass pulse transients",player,engine)
         records.append(["phase":"pulse measurements","light_min":lightMin,"light_max":lightMax,"transient_max":transientMax])
-        try check(engine.exportState()==manual && engine.parameter("frost.brightness")==brightness,"Music changed manual content")
+        try check(engine.exportState()==manual && engine.parameter("liquid.motion")==tempo,"Music changed manual content")
         player.togglePlayback()
         try await wait("pause clear") { player.snapshot?.state == .paused && player.visualModulation == nil && still.modulation == nil }
         let pausedFrames=frames(engine)
@@ -155,11 +155,11 @@ private final class ModulationChecks: NSObject, NSApplicationDelegate {
         view.shutdown();engine=still.engine!;view=MetalHostView(engine:engine);window.contentView=view;window.orderFrontRegardless()
         fixtureView = view
         try await wait("new engine receives fresh controls") {frames(engine)>3 && presented(engine) != nil}
-        try check(still.selected=="frost" && still.isModulated,"Retry lost scene or fresh modulation")
+        try check(still.selected=="liquid" && still.isModulated,"Retry lost scene or fresh modulation")
         record("retry gets current controls",player,engine)
         try check(!engine.selectScene("unsupported-scene"), "Unknown scene accepted")
-        try check(still.selected == "frost" && still.isModulated, "Rejected selection interrupted Frost")
-        record("Frost retains modulation after rejected selection", player, engine)
+        try check(still.selected == "liquid" && still.isModulated, "Rejected selection interrupted Liquid Glass")
+        record("Liquid Glass retains modulation after rejected selection", player, engine)
         player.setVolume(0)
         try await wait("output mute reaches zero modulation") {(player.audioAnalysis?.features.rms ?? 1)<0.00001 && number(presented(engine),"motion")>=0 && number(presented(engine),"motion")<0.005 && number(presented(engine),"light")<0.005}
         record("post-volume mute",player,engine)

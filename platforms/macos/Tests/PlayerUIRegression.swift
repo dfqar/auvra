@@ -330,7 +330,7 @@ private final class Checks: NSObject, NSApplicationDelegate {
                 return samples.isEmpty ? 0 : samples[samples.count / 2]
             }
             try check(stripBrightness(0.50) - stripBrightness(0.65) > 0.25,
-                      "The solid Now Playing islands leave Frost visible between them")
+                      "The solid Now Playing islands leave Liquid Glass visible between them")
         }
         if name == "light-player-bar-solid" {
             let scale = Double(bitmap.pixelsWide) / host.bounds.width
@@ -3079,7 +3079,7 @@ private final class Checks: NSObject, NSApplicationDelegate {
         try check(model.audioAnalysis != nil && model.visualModulation != nil,"A measured frame from the current owned epoch reaches the generic modulation projection")
         project(driver, ownedFrame(), analysisStatus: "tap_unavailable")
         try check(model.isPlaying && model.visualModulation == nil && model.lightingStatus.contains("could not start"),
-                  "Unavailable owned audio capture leaves music playing and Frost ambient with an explicit recovery status")
+                  "Unavailable owned audio capture leaves music playing and Liquid Glass ambient with an explicit recovery status")
         project(driver, ownedFrame(), analysisStatus: "process_unavailable")
         try check(model.isPlaying && model.visualModulation == nil && model.lightingStatus == "Audio from this playback process isn’t available yet.",
                   "A missing audio process reports its own ambient status while playback continues")
@@ -3144,7 +3144,7 @@ private final class Checks: NSObject, NSApplicationDelegate {
         let beforeOutage = leases().count
         project(driver, observedOutage, analysis: true)
         try check(model.audioAnalysis?.generation == restarted.generation && presentedModulation != nil && leases().count == beforeOutage,
-                  "An unavailable Web API preserves active Frost modulation from the same authenticated owned output epoch")
+                  "An unavailable Web API preserves active Liquid Glass modulation from the same authenticated owned output epoch")
 
         let previousClock = runtime.clock!
         let elapsed = max(0, ProcessInfo.processInfo.systemUptime - previousClock.uptime)
@@ -3152,12 +3152,12 @@ private final class Checks: NSObject, NSApplicationDelegate {
         await process.clock(item.id, sequence: 2, position: nextPosition)
         try await wait { runtime.clock?.sequence == 2 }
         try check(leases().count == beforeOutage + 1 && leases().last?.generation == restarted.generation,
-                  "An advancing owned clock renews the existing Frost epoch during an observed outage")
+                  "An advancing owned clock renews the existing Liquid Glass epoch during an observed outage")
 
         let beforeRevocation = driver.recorded().count
         project(driver, observedOutage, analysis: true, analysisRevokedThrough: restarted.generation)
         try check(model.audioAnalysis == nil && model.visualModulation == nil && presentedModulation == nil,
-                  "Coordinator revocation clears the displayed audio and Frost modulation immediately")
+                  "Coordinator revocation clears the displayed audio and Liquid Glass modulation immediately")
         driver.receive(.audioAnalysis(observation(restarted.generation)))
         project(driver, observedOutage, analysis: true)
         try check(model.audioAnalysis == nil && !driver.recorded().dropFirst(beforeRevocation).contains { if case .hostAnalysis = $0 { return true }; return false },
@@ -3170,7 +3170,7 @@ private final class Checks: NSObject, NSApplicationDelegate {
         project(driver, observedOutage, analysis: true, analysisRevokedThrough: restarted.generation)
         driver.receive(.audioAnalysis(observation(recovered.generation)))
         try check(model.audioAnalysis?.generation == recovered.generation && presentedModulation != nil,
-                  "A fresh eligible owned clock opens a higher epoch and restores Frost while the Web API is unavailable")
+                  "A fresh eligible owned clock opens a higher epoch and restores Liquid Glass while the Web API is unavailable")
 
         let beforeLostObservation = driver.recorded().count
         project(driver, ownedFrame(connection: .unavailable, observed: nil), analysis: true)
@@ -3267,11 +3267,11 @@ private final class Checks: NSObject, NSApplicationDelegate {
         model.setAnalysisVisible(true)
         let withVisuals = leases().last ?? nil
         try check(withVisuals?.generation == first?.generation && withVisuals?.visuals == true,
-                  "Opening Frost enables analysis without replacing the relay")
+                  "Opening Liquid Glass enables analysis without replacing the relay")
         model.setAnalysisVisible(false)
         let hidden = leases().last ?? nil
         try check(hidden?.generation == first?.generation && hidden?.visuals == false,
-                  "Closing Frost keeps the same relay running")
+                  "Closing Liquid Glass keeps the same relay running")
         let beforePause = driver.recorded().count
         model.send(.pause)
         let pauseCommands = Array(driver.recorded().dropFirst(beforePause))
@@ -5133,10 +5133,13 @@ private final class Checks: NSObject, NSApplicationDelegate {
         try await render(RootView(player: player, navigation: navigation, still: still, windows: windows)
             .environment(\.windowGlassEnabled, false),
             name: "light-player-bar-solid", size: compact, colorScheme: .light)
-        let barLighting = StillStore(compact: true)
+        let barLighting = StillStore(surface: .playerBar)
         barLighting.setPalette([[0.84, 0.20, 0.18], [0.12, 0.76, 0.35], [0.19, 0.38, 0.87]])
         try await render(RootView(player: player, navigation: navigation, still: still, windows: windows, barLighting: barLighting),
-            name: "light-player-bar-frost", size: compact, colorScheme: .light, ready: { barLighting.engine != nil })
+            name: "light-player-bar-liquid", size: compact, colorScheme: .light, ready: { barLighting.engine != nil })
+        try check(barLighting.selected == "liquid" && barLighting.engine?.parameter("liquid.drops") == 5
+                  && barLighting.engine?.parameter("liquid.lights") == 6 && still.selected == "liquid",
+                  "Both player surfaces use Liquid Glass with the compact lighting rig on the bar")
         await barLighting.shutdown()
         try await render(RootView(player: player,navigation: navigation,still: still,windows: windows),name: "home-history",size: NSSize(width: 1060,height: 860))
         navigation.libraryKind = .recent

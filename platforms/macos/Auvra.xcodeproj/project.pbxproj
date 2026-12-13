@@ -128,14 +128,14 @@ A1C421DAD96DFF096646A753 = {isa = XCConfigurationList; buildConfigurations = (6C
                 INFOPLIST_FILE = Auvra/Info.plist; SWIFT_OBJC_BRIDGING_HEADER = "Auvra/Auvra-Bridging-Header.h";
                 HEADER_SEARCH_PATHS = "$(SRCROOT)/../../include"; LIBRARY_SEARCH_PATHS = "$(SRCROOT)/../../target/release";
                 PRODUCT_BUNDLE_IDENTIFIER = app.auvra.player; PRODUCT_NAME = "$(TARGET_NAME)";
-                CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 0.1.0;
+                CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0.0;
                 OTHER_LDFLAGS = ("$(SRCROOT)/../../target/release/libplayer_ffi.a", "$(SRCROOT)/../../target/release/libstill_ffi.a", "-framework", MediaPlayer, "-weak_framework", CoreAudio, "-framework", AudioToolbox, "-framework", CoreFoundation, "-framework", AVFoundation, "-framework", CoreMedia, "-framework", Metal, "-framework", QuartzCore, "-framework", CoreGraphics, "-framework", Foundation, "-framework", AppKit, "-framework", IOKit, "-framework", IOSurface, "-framework", Security, "-lc++");
             SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; };
 DD75E2CB1C510A828AC72D96 = {isa = XCBuildConfiguration; name = Release; buildSettings = {CLANG_ENABLE_MODULES = YES; MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; SWIFT_VERSION = 6.0; ARCHS = arm64; CODE_SIGNING_ALLOWED = NO; ENABLE_USER_SCRIPT_SANDBOXING = NO; GENERATE_INFOPLIST_FILE = NO;
                 INFOPLIST_FILE = Auvra/Info.plist; SWIFT_OBJC_BRIDGING_HEADER = "Auvra/Auvra-Bridging-Header.h";
                 HEADER_SEARCH_PATHS = "$(SRCROOT)/../../include"; LIBRARY_SEARCH_PATHS = "$(SRCROOT)/../../target/release";
                 PRODUCT_BUNDLE_IDENTIFIER = app.auvra.player; PRODUCT_NAME = "$(TARGET_NAME)";
-                CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 0.1.0;
+                CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0.0;
                 OTHER_LDFLAGS = ("$(SRCROOT)/../../target/release/libplayer_ffi.a", "$(SRCROOT)/../../target/release/libstill_ffi.a", "-framework", MediaPlayer, "-weak_framework", CoreAudio, "-framework", AudioToolbox, "-framework", CoreFoundation, "-framework", AVFoundation, "-framework", CoreMedia, "-framework", Metal, "-framework", QuartzCore, "-framework", CoreGraphics, "-framework", Foundation, "-framework", AppKit, "-framework", IOKit, "-framework", IOSurface, "-framework", Security, "-lc++");
             SWIFT_OPTIMIZATION_LEVEL = "-O"; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; DEAD_CODE_STRIPPING = YES; }; };
 }; rootObject = 244210E48437B6556980A702; }

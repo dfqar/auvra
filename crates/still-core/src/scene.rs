@@ -50,6 +50,14 @@ impl SceneParameters {
         }
     }
 
+    pub fn from_persisted(descriptor: &SceneDescriptor, persisted: &BTreeMap<String, f32>) -> Self {
+        let mut values = Self::defaults(descriptor);
+        for (id, value) in persisted {
+            let _ = values.set(descriptor, id, *value);
+        }
+        values
+    }
+
     pub fn get(&self, descriptor: &SceneDescriptor, stable_id: &str) -> Option<f32> {
         let index = parameter_index(descriptor, stable_id)?;
         self.values.get(index).copied()

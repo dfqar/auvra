@@ -29,7 +29,7 @@ final class ArtistBannerLighting {
 
     init(still: StillStore? = nil,
          loader: @escaping @MainActor (String) async -> ArtworkPalette? = { await LocalArtworkLoader.shared.palette(for: $0) }) {
-        self.still = still ?? StillStore(compact: true)
+        self.still = still ?? StillStore(surface: .artistBanner)
         self.loader = loader
     }
 

@@ -29,7 +29,7 @@ private final class LiveLyricsRedirects: NSObject, URLSessionTaskDelegate, @unch
                 result = match
             } else if environment["AUVRA_LYRICS_TEST_LRC_RED_ONLY"] == "1" {
                 guard let lrcRedContact else { print("lrc.red live gate requires a project contact"); exit(2) }
-                let userAgent = lrcRedContact.userAgent(app: "Auvra/0.1.0 (macOS; app.auvra.player)")
+                let userAgent = lrcRedContact.userAgent(app: "Auvra/1.0.0 (macOS; app.auvra.player)")
                 guard let match = try await LrcRedLyrics(session: anonymousSession(), userAgent: userAgent).lookup(selection) else {
                     print("lrc.red live gate found no verified timed lyrics")
                     exit(1)
