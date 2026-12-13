@@ -1,56 +1,87 @@
-# Auvra
+<h1 align="center">Auvra</h1>
+<p align="center">A native Mac player for Spotify and your local music.</p>
+<p align="center">
+  <a href="#build-on-mac">Build on Mac</a> ·
+  <a href="#spotify">Spotify setup</a> ·
+  <a href="#shortcuts">Shortcuts</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-A native music player for Mac that brings your Spotify library and local music into one window. Click the cover to open Now Playing. The background takes its palette from the artwork. When a recording has word timings, the lyrics light up as each word is sung.
+[![Auvra highlighting individual words in First Light beside the Quiet Hours artwork on a teal glass background](docs/images/lyrics.jpg)](docs/images/lyrics.jpg)
 
-![Auvra’s Now Playing view, with a sunset record cover on the left, synchronized lyrics on the right and playback controls below.](docs/images/now-playing.jpg)
+*The screenshots preview the Liquid Glass background in the development build. This source edition uses Frost.*
 
-*Now Playing with “Sunlines” by Auvra Sessions. The artwork and words were created for this preview.*
+Click the cover to open **Now Playing**. The artwork sets the colors. Light moves with the music, and lyrics light up word by word when the recording has word timings. Click a timed line to jump back to a verse.
 
-## Listening in Auvra
+## Find a record
 
-- **Find music.** Search tracks, artists, albums, playlists, podcasts, episodes and audiobooks together. Jump straight to a close artist match or narrow the results with a filter.
-- **Pick up where you left off.** Home brings together recent listening, favorites and catalog discoveries. Your Library keeps playlists and Liked Songs within reach. Open the queue from the player bar to see what comes next.
-- **Bring your own files.** Open a WAV or FLAC, or add a folder to build a searchable library with embedded artwork. Local playback includes an equalizer, saved volume and a queue that restores on pause.
-- **Read along.** Click the lyrics button for synced words, timed lines or plain text, depending on what is available. Click a timed line to seek. Import your own LRC, TTML, Lyricsfile YAML or plain text. On macOS 15 or later, the translation button uses Apple Translation for supported languages.
-- **Listen outside the main window.** The mini player, keyboard media keys and Control Center can control local playback, including Spotify playing on this Mac through Auvra. Liquid Glass controls follow the system on macOS 26 and later.
+<table>
+  <tr>
+    <td width="50%"><a href="docs/images/search.jpg"><img src="docs/images/search.jpg" alt="Mixed Spotify search with LONOWN first, followed by songs and an album"></a></td>
+    <td width="50%"><a href="docs/images/artist.jpg"><img src="docs/images/artist.jpg" alt="LONOWN artist page with a portrait, a matching banner and selected tracks"></a></td>
+  </tr>
+  <tr>
+    <td valign="top"><strong>One search</strong><br>Find artists, tracks, albums and playlists together. Filter the results or paste a Spotify link.</td>
+    <td valign="top"><strong>Follow the credits</strong><br>Open an artist from a track, browse their releases or go straight to the album.</td>
+  </tr>
+</table>
 
-## Build and play your first track
+**Home** brings back recent plays and artists in rotation. **Your Library** pins Liked Songs above your playlists. **Local Files** keeps your own albums searchable, with embedded artwork and a local equalizer.
 
-Auvra runs on Apple Silicon with a deployment target of macOS 14. To build from source, use full Xcode with the macOS 26 SDK or newer and a Rust installation managed by rustup. The project pins Rust 1.98.1. The first build needs internet access to fetch missing dependencies. [Pinned toolchain](rust-toolchain.toml)
+## Now Playing
 
-Build and open the app from the repository root.
+[![First Light playing in Auvra with the cover centered, floating controls and light refracted through glass droplets](docs/images/now-playing.jpg)](docs/images/now-playing.jpg)
+
+- **Lyrics** can follow individual words or whole lines, or display plain text. You can also import LRC, TTML, Lyricsfile YAML or plain text. Apple Translation requires macOS 15+ and supported language packs.
+- **Mini Player** shares the main window’s position, queue and volume. Use your keyboard’s media keys or Control Center while another app is in front.
+- **Playback** resumes where you left off. A restored session stays paused until you press Play. For supported Spotify sessions, Autoplay can continue with related tracks when the queue ends and repeat is off.
+
+## Build on Mac
+
+Use an **Apple Silicon Mac**, macOS 14 or later, full Xcode with the macOS 26 SDK or newer, and [rustup](https://rustup.rs/). The repository [pins Rust 1.98.1](rust-toolchain.toml). Run these commands from the repository root to build an ad-hoc signed app for your Mac.
 
 ```sh
 AUVRA_SIGN_IDENTITY=- scripts/build-app.sh
 open build/DerivedData/Build/Products/Release/Auvra.app
 ```
 
-This makes an ad-hoc signed app for your Mac. For a quick listen, press **⌘O**, choose a local audio file and it will start playing. **Space** pauses or resumes it. To add a folder to **Local Files**, press **⇧⌘O**. Both work without a Spotify account.
+Press **⌘O** to play a WAV or FLAC, or **⇧⌘O** to add a folder. Local playback works without a Spotify account.
 
-## Connect Spotify
+## Spotify
 
-1. Create your own Web API app in the Spotify Developer Dashboard and register the exact redirect URI `http://127.0.0.1:43821/spotify/callback`. Spotify development mode requires Premium for the app owner.
-2. Open **Auvra → Settings → Account**, enter the public Client ID and select **Connect Spotify**. The browser handles sign-in. Auvra uses PKCE and macOS Keychain.
-3. To play directly on this Mac, use **Playback on this Mac → Install Runtime…** to select the separately downloaded, signed Apple Silicon Soloist executable. Enter your own Soloist key and choose **Save Key & Start**.
-4. In Spotify’s device picker, choose the Auvra device once on the same local network. After pairing, Auvra can play with the Spotify app closed. You can also use Auvra to control an existing Connect device.
+1. Register a Web API app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) with the exact redirect URI `http://127.0.0.1:43821/spotify/callback`. The app owner needs Premium for development mode.
+2. In **Auvra → Settings → Account**, enter your public Client ID and choose **Connect Spotify**. Auvra uses PKCE and macOS Keychain. No client secret is needed.
+3. To play on this Mac, download the [Apple Silicon Soloist runtime](https://developer.spotify.com/documentation/soloist/reference/downloads-and-updates). Under **Playback on this Mac**, choose **Install Runtime…**, select the extracted `soloist` file, then enter your [Soloist key](https://developer.spotify.com/dashboard/soloist) and choose **Save Key & Start**.
+4. On the same local network, select **Auvra** once in Spotify’s device picker. After pairing, you can close the Spotify app.
 
-Account permissions, market and device determine which Spotify catalog and playback actions are available. The setup guide links to the official dashboard and runtime downloads. [Spotify setup](docs/spotify.md) · [API coverage](docs/spotify-api-coverage.md) · [Third-party services and release scope](docs/public-release.md)
+The optional audio-reactive lighting and experimental spatial stereo for Spotify require macOS 14.2+ and system audio permission. Auvra taps only its own verified Soloist process. External Spotify Connect devices handle their own audio.
 
-## Where lyrics come from
+[Setup guide](docs/spotify.md) · [API coverage](docs/spotify-api-coverage.md) · [Data and privacy](docs/data-and-privacy.md) · [Distribution limits](docs/public-release.md)
 
-Open Lyrics to look up the selected recording through sources including LRCLIB, Unison and the AMLL TTML database. These lookups work without a personal API key. Available languages, recordings and timing precision vary by source. An imported file takes priority. Translation runs on the Mac and may require a system language download. You can add an optional offline translation pack when packaging a personal build. [Data and privacy](docs/data-and-privacy.md) · [Offline translation pack](LICENSES/offline-lyrics/README.md)
+## Shortcuts
 
-## Working on Auvra
+| Keys | Action |
+| --- | --- |
+| Space | Play or pause |
+| ⌘← / ⌘→ | Previous or next track. After four seconds, Previous restarts the current track. |
+| ⌘L | Search |
+| ⌘1 / ⌘2 / ⌘3 | Library, Queue or Now Playing |
+| ⇧⌘L | Show or hide lyrics |
+| ⇧⌘M | Toggle the mini player |
 
-SwiftUI and AppKit own the macOS interface and system media session. Rust handles playback, library scanning, queue state and local audio processing. The Frost renderer uses Metal through wgpu to light Now Playing from the artwork palette. [Architecture](docs/architecture.md) · [Swift/Rust interface](docs/ffi.md) · [Frost renderer credits](docs/still-import.md)
+## Development
+
+SwiftUI and AppKit own the windows and system media controls. Rust handles playback, library indexing and queue state. The Frost renderer uses wgpu and Metal to light Now Playing with colors from the cover.
 
 ```sh
-scripts/cargo.sh xtask check-rust   # Formatting, Clippy and Rust workspace tests
-scripts/smoke-ui.sh                 # Native UI regression checks with test data
+scripts/cargo.sh xtask check-rust
+scripts/smoke-ui.sh
 ```
 
-Development and packaging guides cover change-specific checks and personal macOS archives. [Contributing](CONTRIBUTING.md) · [Packaging](docs/releases/macos-archive.md)
+[Architecture](docs/architecture.md) · [Swift/Rust interface](docs/ffi.md) · [Playback tests](crates/provider-spotify/src/tests/owned_transport.rs) · [Packaging](docs/releases/macos-archive.md)
 
-## License and credits
+## Credits
 
-Auvra is by **dfqar lab**. Its original source is licensed under MIT. Keep the copyright and license notice when redistributing copies or substantial portions. Imported Still code and other dependencies retain their own notices. Spotify, its runtime and third-party music, artwork and lyrics are subject to their respective terms. [MIT license](LICENSE) · [Still notice](LICENSES/Still-MIT.txt) · [Dependency notices](LICENSES/README.md)
+Created by **dfqar lab**. Auvra’s original code is [MIT licensed](LICENSE). Keep the copyright and permission notice with copies. [Renderer credits](docs/still-import.md) · [Third-party notices](LICENSES/README.md)
+
+All screenshots show the native macOS interface. The Now Playing captures use an original Auvra Sessions cover and an imported lyric sample. The catalog captures show Spotify search results and an artist page. Third-party artwork and trademarks belong to their respective owners.
